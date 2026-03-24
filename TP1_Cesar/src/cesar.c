@@ -1,65 +1,84 @@
 #include "cesar.h"
 #include "utils.h"
-
 #include <stdlib.h>
+#include <ctype.h>
 
-// Renvoie le caractère c décalé de d positions
-char shift(char c, int d) {
-    if (c >= 'a' && c <= 'z') {
-        return c; // TODO
-    }
-    else if (c >= 'A' && c <= 'Z') {
-        return c; // TODO
-    }
-    else {
-        return c;
+/* -------------------------------------------------------------------------
+ *  Caesar / shift cipher implementation
+ * ------------------------------------------------------------------------- */
+
+/* Shift one character (keeping case, leaving non‑letters untouched). */
+char shift(char c, int d)
+{
+    if (c >= 'a' && c <= 'z')
+        return (char)('a' + positive_mod(c - 'a' + d, 26));
+    if (c >= 'A' && c <= 'Z')
+        return (char)('A' + positive_mod(c - 'A' + d, 26));
+    return c;
+}
+
+/* -------------------------------------------------------------------------
+ *  Helper: allocate a new string and apply a given shift to every character.
+ * ------------------------------------------------------------------------- */
+static char *apply_shift(const char *src, int d)
+{
+    if (!src) return NULL;
+
+    int l = length(src);
+    char *dst = malloc(l + 1);
+    if (!dst) return NULL;
+
+    for (int i = 0; i < l; ++i)
+        dst[i] = shift(src[i], d);
+    dst[l] = '\0';
+    return dst;
+}
+
+/* Fixed shift = 3 (classic Caesar). */
+char *caesar(const char *plain_text)
+{
+    return apply_shift(plain_text, 3);
+}
+
+/* Arbitrary shift `d`. */
+char *shift_cipher(const char *plain_text, int d)
+{
+    return apply_shift(plain_text, d);
+}
+
+/* -------------------------------------------------------------------------
+ *  Frequency analysis
+ * ------------------------------------------------------------------------- */
+void frequency(const char *text, int nb_occ[])
+{
+    if (!text || !nb_occ) return;
+
+    for (int i = 0; i < 26; ++i) nb_occ[i] = 0;
+
+    for (int i = 0; text[i] != '\0'; ++i) {
+        char c = text[i];
+        if (c >= 'a' && c <= 'z')
+            ++nb_occ[c - 'a'];
+        else if (c >= 'A' && c <= 'Z')
+            ++nb_occ[c - 'A'];
     }
 }
 
-// Renvoie une chaîne chiffrée avec le code de César, depuis la chaîne plain_text
-char *caesar(char *plain_text) {
-    int l = length(plain_text);
-    char *s = malloc((l + 1) * sizeof(char));
-    s[l] = '\0';
+/* -------------------------------------------------------------------------
+ *  Automatic de‑cryption of a shift cipher (assumes the most frequent letter
+ *  corresponds to ‘E’).  The function returns a freshly allocated string.
+ * ------------------------------------------------------------------------- */
+char *decipher_caesar(const char *cipher)
+{
+    if (!cipher) return NULL;
 
-    // TODO
+    int nb_occ[26] = {0};
+    frequency(cipher, nb_occ);
 
-    return s;
-}
+    int most_frequent = get_max_index(nb_occ, 26);
+    /* ‘E’ is the 4‑th letter (0‑based index = 4). */
+    int d = positive_mod(most_frequent - 4, 26);
 
-// Renvoie une chaîne chiffrée avec le code par décalage, depuis la chaîne plain_text
-// Chaque lettre de plain_text est décalée de d positions
-char *shift_cipher(char *plain_text, int d)  {
-
-    int l = length(plain_text);
-    char *s = malloc((l + 1) * sizeof(char));
-    s[l] = '\0';
-
-    // TODO
-
-    return s;
-}
-
-// Place dans nb_occ[i] le nombre d'occurrences de la lettre i (0 = A, 1 = B, etc.)
-// dans la chaîne text
-void frequency(char *text, int nb_occ[]) {
-
-    for (int i = 0; i < 26; i++) {
-        nb_occ[i] = 0;
-    }
-
-    // TODO
-
-}
-
-// Applique la stratégie d'analyse fréquentielle pour décrypter un texte cipher chiffré avec le code par décalage
-char *decipher_caesar(char *cipher) {
-    
-    int nb_occ[26] = { 0 };
-
-    // TODO
-
-    char *plain = ""; // TODO
-    
-    return plain;
+    /* To undo the encryption we shift **backwards** by `d`. */
+    return shift_cipher(cipher, -d);
 }

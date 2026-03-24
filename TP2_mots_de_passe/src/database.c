@@ -11,20 +11,19 @@
 
 // Implémentation initiale
 bool check_password(database *db, int index, char *pw) {
-    // TODO
-    return false;
+    return str_eq(pw, db->data[index].password);
 }
 
 #else
 
 // Implémentation avec fonction de hachage
 bool check_password(database *db, int index, char *pw) {
-    // TODO
-    return false;
+    unsigned char computed_hash[HASH_SIZE];
+    compute_md2(pw, computed_hash);
+    return hash_eq(computed_hash, db->data[index].hash_pw);
 }
 
 #endif
-
 
 // -----------------------------------------------------------
 

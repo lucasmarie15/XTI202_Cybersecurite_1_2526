@@ -8,19 +8,21 @@
 #include <stdlib.h>
 
 void next(char *s) {
-    for (int i = 0; ; i++) {
-        switch (s[i]) {
-            case 'z':
-                // TODO
-                break;
-
-            case '\0':
-                // TODO
-                break;
-            
-            default:
-                // TODO
-                break;
+    int i = 0;
+    while (true) {
+        if (s[i] == '\0') {
+            // Case when we've reached the end (e.g., "z" -> "aa")
+            s[i] = 'a';
+            s[i+1] = '\0';
+            break;
+        } else if (s[i] != 'z') {
+            // Increment the current character
+            s[i]++;
+            break;
+        } else {
+            // Reset current character to 'a' and move to next position
+            s[i] = 'a';
+            i++;
         }
     }
 }
@@ -30,6 +32,7 @@ char * bruteforce(database *db, unsigned char *hash) {
 
     // Mot de passe que l'on va tester
     char pw[MAX_PASSWORD_SIZE] = { 0 };
+    pw[0] = 'a'; // Start with "a"
 
     // Tableau dans lequel on calcule le haché du mot de passe
     unsigned char h[HASH_SIZE];
@@ -43,10 +46,16 @@ char * bruteforce(database *db, unsigned char *hash) {
             fflush(stdout);
         }
         /* ----------------------------- */
-        // TODO
-
-
-
+        // Compute hash of current password
+        compute_md2(pw, h);
+        
+        // Check if hash matches target
+        if (hash_eq(h, hash)) {
+            break; // Found match
+        }
+        
+        // Generate next password
+        next(pw);
         /* ----------------------------- */
         cpt++;
     }

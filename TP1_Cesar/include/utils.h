@@ -1,13 +1,17 @@
 #ifndef UTILS_H
 #define UTILS_H
 
-// Renvoie la longueur de la chaîne de caractères s
-int length(char* s);
+/* -------------------------------------------------------------------------
+ *  Miscellaneous helpers used by all modules
+ * ------------------------------------------------------------------------- */
 
-// Renvoie r = a mod b, avec r entre 0 et b - 1
+/* Length of a NUL‑terminated string. */
+int length(const char *s);
+
+/* Positive modulo: result is always in [0 , b‑1]. */
 int positive_mod(int a, int b);
 
-// Renvoie l'indice du maximum du tableau t de taille n
-int get_max_index(int t[], int n);
+/* Return the index of the maximum element in `t[0..n‑1]`. */
+int get_max_index(const int t[], int n);
 
-#endif
+#endif /* UTILS_H */

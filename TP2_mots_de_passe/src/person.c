@@ -36,11 +36,11 @@ person enter_person_info(char *login) {
 
     printf("Prénom : ");
     fflush(stdout);
-    fgets(p.first_name, MAX_NAME_SIZE, stdin);
+    fgets(p.first_name, MAX_NAME_SIZE - 1, stdin);
     
     printf("Nom de famille : ");
     fflush(stdout);
-    fgets(p.last_name, MAX_NAME_SIZE, stdin);
+    fgets(p.last_name, MAX_NAME_SIZE - 1, stdin);
     
     printf("Date de naissance (jour mois année) : ");
     fflush(stdout);
@@ -48,8 +48,15 @@ person enter_person_info(char *login) {
     flush_buffer();
 
     // Deletion of the '\n'
-    p.first_name[str_length(p.first_name) - 1] = '\0';
-    p.last_name [str_length(p.last_name)  - 1] = '\0';
+    int fname_len = str_length(p.first_name);
+    if (fname_len > 0) {
+        p.first_name[fname_len - 1] = '\0';
+    }
+    
+    int lname_len = str_length(p.last_name);
+    if (lname_len > 0) {
+        p.last_name[lname_len - 1] = '\0';
+    }
 
     p.last_purchase = -1;
 

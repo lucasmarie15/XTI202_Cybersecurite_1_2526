@@ -1,15 +1,20 @@
 #ifndef VIGENERE_H
 #define VIGENERE_H
 
-char *vigenere(char* plain, char* key);
+/* -------------------------------------------------------------------------
+ *  Vigenère cipher utilities (including a simple cryptanalysis)
+ * ------------------------------------------------------------------------- */
 
-char *inverse_vigenere(char* cipher, char* key);
+/* Encrypt `plain` with the Vigenère key `key`. */
+char *vigenere(const char *plain, const char *key);
 
+/* Decrypt `cipher` with the Vigenère key `key`. */
+char *inverse_vigenere(const char *cipher, const char *key);
 
+/* -------------------  BONUS – cryptanalysis  ------------------------------ */
 
-/// Bonus : Cryptanalyse du code de Vigenère
+/* Try every key length from 1 to `max_size` and display the guessed key
+   and the corresponding plaintext. */
+void decipher_vigenere(const char *cipher, int max_size);
 
-// Affiche les chaînes décryptées possibles pour une taille de clé qui varie entre 1 et max_size inclus
-void decipher_vigenere(char *cipher, int max_size);
-
-#endif
+#endif /* VIGENERE_H */

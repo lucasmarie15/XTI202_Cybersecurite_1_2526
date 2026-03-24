@@ -11,12 +11,27 @@ void account_menu(person *p, bool first_time) {
         printf("\n\nBonjour %s !\n\n", p->first_name);
     }
     print_person_long(p);
-    printf("\n0- Revenir au menu\n");
+    printf("\n1- Voir les informations\n");
+    printf("0- Revenir au menu\n");
     int n = -1;
     do {
         printf("Entrer option : ");
         fflush(stdout);
         scanf("%d", &n);
+        flush_buffer();
+        
+        switch (n) {
+            case 1:
+                printf("\n--- Vos informations ---\n");
+                print_person_long(p);
+                printf("\n");
+                break;
+            case 0:
+                break;
+            default:
+                printf("Option invalide.\n");
+                n = -1;
+        }
     }
     while (n != 0);
     printf("\nAu revoir !\n\n");
@@ -114,7 +129,7 @@ void main_menu(database *db) {
                     printf("Identifiant : ");
                     fflush(stdout);
                     
-                    fgets(login, MAX_LOGIN_SIZE, stdin);
+                    fgets(login, MAX_LOGIN_SIZE - 1, stdin);
                     int l = str_length(login);
                     login[l - 1] = '\0';
                     
@@ -129,7 +144,7 @@ void main_menu(database *db) {
                 printf("Mot de passe : ");
                 fflush(stdout);
                 char pw[MAX_PASSWORD_SIZE] = { 0 };
-                fgets(pw, MAX_NAME_SIZE, stdin);
+                fgets(pw, MAX_PASSWORD_SIZE - 1, stdin);
 
                 // Replace the '\n' by '\0'
                 int lpw = str_length(pw);
